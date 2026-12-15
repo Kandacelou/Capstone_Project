@@ -78,8 +78,7 @@ COL_by_state <- map(dif_states, web_func) |>
 COL_by_state <- COL_by_state |>
   mutate(quantity = paste0(quantity, "%"))
 
-COL_by_state <- as.data.frame(COL_by_state) |>
-  mutate(quantity = paste0(quantity, "%"))
+COL_by_state <- as.data.frame(COL_by_state)
 
 print(COL_by_state)
 ```
@@ -323,6 +322,16 @@ paths_allowed("https://laborcenter.berkeley.edu/inventory-of-us-city-and-county-
 
 All paths passed as "TRUE," which grants me permission to use the data obtained from both websites.
 
+## Data Limitations
+
+Salary.com was selected as the primary data source because it provides cost-of-living estimates for California municipalities, allowing for a broader geographic analysis than sources limited to major metropolitan areas. According to its published methodology, Salary.com incorporates Consumer Price Index (CPI) data and evaluates five expenditure categories: housing, food, healthcare, transportation, and energy. However, the company does not publicly disclose the specific underlying datasets or collection procedures used to generate its municipal estimates. Consequently, the data should be interpreted with consideration for potential limitations in source transparency and independent verifiability.
+
+Furthermore, although the broader coverage allowed for a more complete comparison of cost-of-living differences across California, the accuracy of every estimate could not be independently verified. Some values appeared unusually high or low, but they cannot automatically be considered errors. These figures may reflect genuine differences in local living costs. Therefore, I chose to retain the reported data rather than remove observations based on their magnitude alone. This approach avoids introducing personal bias into the analysis. Ultimately, the results should be interpreted as estimates based on Salary.com's data, not definitive measurements of each city's actual cost of living.
+
+\newpage
+
+# 4. Discussion
+
 ## Real World Implications of Minimum Wage Analysis
 
 Though in my initial analysis of the minimum wage rates for every state in the U.S. has suggested that over 90% of the region is underpaying their minimum wage earners, suddenly (and drastically) raising the minimum wage can be more harmful, than helpful, despite providing an "economic advantage" to such workers.
@@ -331,15 +340,9 @@ For example, after the implementation of California's Assembly Bill 1228 (AB1228
 
 Therefore, although I believe it to be unethical that the United States - the world's largest economy by nominal Gross Domestic Product (GDP) - is significantly underpaying their minimum wage workers, I believe it also to be true that it is unethical to cost jobs and economic stability for the sake of resolving this issue. Thus, this policy brief, which remains largely hypothetical, must also be paired with other remedies to incentivize businesses - specifically, the small business community - to not hike their prices or lay off employees in response to wage increases. One example would be to expand refundable tax credits for businesses at a state level, providing additional government assistance simultaneously with the minimum wage increases.
 
-## Data Limitations
+## A Unified Cost-of-Living (COL) Index
 
-Salary.com was selected as the primary source for cost-of-living data because it was the only source identified that provided estimates for all 77 California cities in this study, rather than focusing only on larger cities. This broader coverage allowed for a more complete comparison of cost-of-living differences across the state.
-
-However, the accuracy of every estimate could not be independently verified. Some values appeared unusually high or low, but they cannot automatically be considered errors. These figures may reflect genuine differences in local living costs. Therefore, I chose to retain the reported data rather than remove observations based on their magnitude alone. This approach avoids introducing personal bias into the analysis. Ultimately, the results should be interpreted as estimates based on Salary.com's data, not definitive measurements of each city's actual cost of living.
-
-\newpage
-
-# 4. Conclusion
+# 5. Conclusion
 
 This study highlights four important concerns with using a uniform minimum wage: the gap between actual and hypothetical state minimum wages, the wide variation in modeled wages across states, the differences in cost of living among California cities, and the resulting variation in hypothetical city minimum wages. At the state level, 45 of 50 states had actual minimum wages below the rates proposed by the model, with hypothetical wages ranging from \$12.75 to \$27.60. Within California, 33 of the 77 cities had cost-of-living estimates above the state average, while 44 were below it. Applying these differences produced hypothetical city wages ranging from \$21.30 to \$45.16.
 

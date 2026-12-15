@@ -1,0 +1,315 @@
+---
+title: "Final Capstone Project"
+author: 
+  - name: "Kandace Loualhati"
+    affil: "Department of Data Science, Pomona College"
+date: "December 16, 2026"
+format: pdf
+editor: visual
+bibliography: capstone.bib
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+library(dplyr)
+library(purrr)
+library(rvest)
+library(stringr)
+library(tibble)
+library(knitr)
+library(kableExtra)
+library(ggplot2)
+library(maps)
+```
+
+```{r}
+statewage_func <- function(state_names) {
+  state_names <- gsub(" ", "-", state_names)
+statewage_html <- paste0("https://minimumwage.com/state/", state_names, "/")
+statewage_page <- read_html(statewage_html)
+min_wage <- statewage_page |>
+    html_element(".big-number") |>
+    html_text()
+
+# return a tibble
+statewage <- tibble(
+  state = state_names,
+  actual_wage = min_wage
+  )
+
+  return(statewage)
+}
+# lowercase state names to correspond to website format 
+state_names <- tolower(state.name)
+
+# map states and their actual wages for 2026
+minwage_test <- purrr::map(state_names, statewage_func)
+
+minwage_by_state <- minwage_test |>
+  list_rbind() |>
+  mutate(
+    actual_wage = str_extract(actual_wage, "\\$[0-9]+\\.[0-9]{2}")
+  ) |>
+  distinct(state, .keep_all = TRUE) |>
+  mutate(
+    state = state.abb[match(
+      gsub("-", " ", state),
+      tolower(state.name)
+    )]
+  )
+```
+
+```{r}
+ggplot(minwage_by_state, aes(
+  y = as.numeric(gsub("[$]", "", actual_wage)),
+  x = state
+)) +
+  geom_col(fill = "white", color = "black") +
+  labs(
+    x = "States (Abbr.)",
+    y = "2026 Minimum Wages (in $)",
+    title = "All American States Minimum Wage Indexes (2026)"
+  ) +
+  geom_hline(yintercept = 7.25, 
+           linetype = "dashed", 
+           color = "darkred") +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_text(size = 6),
+    axis.text.x = element_text(size = 4.5)
+  )
+```
+
+```{r}
+state_data <- read.csv("fbc_data_2026.csv")
+
+US_COL <- round(mean(state_data$Annual, na.rm = T), 2)
+
+mean_annual <- function(abbr) {
+  state_data |>
+    filter(B == toupper(abbr)) |>
+    summarise(total = mean(Annual, na.rm = T)) |>
+    pull(total)
+}
+
+COL_by_state <- data.frame(
+  state = state.abb,
+  mean_COL = round(map_dbl(state.abb, mean_annual), 2)
+) |>
+  mutate(
+    comp_to_US = paste0(((round(mean_COL / US_COL, 2) - 1) * 100), "%")) |>
+  mutate(
+    mean_COL = paste0("$", mean_COL))
+
+knitr::kable(COL_by_state,
+             col.names = c("State", "Mean COL", "Compared to U.S."),
+             align = "lrr")
+```
+
+```{r}
+ggplot(COL_by_state, aes(
+  y = as.numeric(gsub("[$]", "", mean_COL)),
+  x = state
+)) +
+  geom_col(fill = "white", color = "darkgrey") +
+  labs(
+    x = "States (Abbr.)",
+    y = "Average Cost of Living (in $)",
+    title = "All American States Annual Mean Cost of Living (2026)"
+  ) +
+  geom_hline(yintercept = mean(as.numeric(gsub("[$]", "", COL_by_state$mean_COL))), 
+           linetype = "dashed", 
+           color = "darkred") +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_text(size = 6),
+    axis.text.x = element_text(size = 4)
+  )
+```
+
+```{r}
+COL_map <- COL_by_state |>
+  mutate(
+    mean_COL = as.numeric(gsub("[$,]", "", mean_COL)),
+    state_name = tolower(state.name[match(state, state.abb)])
+  )
+
+states_map <- map_data("state")
+
+states_map <- states_map |>
+  left_join(COL_map, by = c("region" = "state_name"))
+
+ggplot(states_map, aes(
+  x = long,
+  y = lat,
+  group = group,
+  fill = mean_COL
+)) +
+  geom_polygon(color = "white", linewidth = 0.3) +
+  coord_fixed(1.25) +
+  scale_fill_viridis_c(
+    name = "Mean COL ($)",
+    option = "C"
+  ) +
+  labs(
+    title = "Mean Cost of Living Across the United States (2026)",
+    subtitle = "State-level average cost of living"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 14),
+    plot.subtitle = element_text(size = 10)
+  )
+```
+
+```{r}
+# diverging bar plot 
+COL_by_state |>
+  mutate(
+    comp_to_US = as.numeric(
+      gsub("%", "", comp_to_US)
+    )
+  ) |>
+  ggplot(aes(
+    x = comp_to_US,
+    y = reorder(state, comp_to_US),
+    fill = comp_to_US > 0
+  )) +
+  geom_col() +
+  geom_vline(xintercept = 0, linetype = "solid") +
+  labs(
+    title = "State Mean Cost of Living Compared to U.S.",
+    x = "Difference from U.S. Average (%)",
+    y = "State",
+    fill = "Above U.S. COL Average"
+  ) +
+  theme_minimal() +
+theme(
+  axis.text.y = element_text(size = 4)
+)
+```
+
+```{r}
+## create hypothetical wages, with Virginia (VA) as the baseline due to them having the same cost of living as the U.S. 
+
+hypothetical_wage <- round(
+  12.77 * as.numeric(gsub("[$,]", "", COL_by_state$mean_COL)) / US_COL,
+  2
+)
+
+hyp_wage_by_state <- data.frame(
+  state = state.abb,
+  hyp_wage = paste0("$", hypothetical_wage)
+)
+```
+
+```{r}
+state_wage_comp <- data.frame(
+  state = COL_by_state$state, 
+  hypothetical_wage = paste0("$", hypothetical_wage)
+  ) |>
+  left_join(minwage_by_state, by = "state") |>
+  mutate(
+  wage_comp = paste0(
+    round((as.numeric(gsub("[$,]", "", hypothetical_wage)) /
+           as.numeric(gsub("[$,]", "", actual_wage)) - 1) * 100, 2),
+    "%"
+  ))
+  
+knitr::kable(state_wage_comp,
+             col.names = c("State", "Hypothetical 2027 Wage", "Actual 2026 Wage", "Comparison"),
+             align = "lrrr") 
+# kableExtra::footnote(
+#    general = "This table depicts a comparison of the hypothetically calculated wage using cost-of-living (COL) data with the actual wages. The comparison column represents how much higher or lower the hypothetical wage is compared to the actual wage. For example, Alabama (AL) has an actual wage of $7.25 and a hypothetical wage of $9.87, resulting in the actual wage being 26.55% LESS than what COL data would suggest.",
+#    threeparttable = T
+#  )
+```
+
+```{r}
+mean(as.numeric(gsub("%", "", state_wage_comp$wage_comp)), na.rm = T)
+```
+
+```{r}
+wage_COL <- COL_by_state |>
+  left_join(minwage_by_state, by = "state") |>
+  mutate(
+    mean_COL = as.numeric(gsub("[$,]", "", mean_COL)),
+    actual_wage = as.numeric(gsub("[$,]", "", actual_wage))
+  )
+```
+
+```{r}
+ggplot(wage_COL, aes(
+  x = mean_COL,
+  y = actual_wage
+)) +
+  geom_point(
+    color = "darkred",
+    size = 1.5
+  ) +
+  geom_smooth(
+    method = "lm",
+    color = "black",
+    se = TRUE
+  ) +
+  labs(
+    x = "Mean Cost of Living ($)",
+    y = "Actual Minimum Wage ($)",
+    title = "State Cost of Living vs. Minimum Wage (2026)",
+    subtitle = "Relationship between state COL and actual minimum wages"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+CA_data <- read.csv("fbc_CA_ata_2026.csv")
+
+california_COL <- round(mean(CA_data$Annual), 2)
+
+county_wages <- data.frame(
+  county = CA_data$C,
+  county_COL = CA_data$Annual
+) |>
+mutate(
+  comp_to_CALI = paste0(round((county_COL / california_COL - 1) * 100, 2), "%")) |>
+    mutate(
+      county_COL = paste0("$", county_COL)
+    )
+
+knitr::kable(county_wages,
+             col.names = c("County", "COL", "Compared to Cali"),
+             align = "lrr")
+```
+
+```{r}
+pct <- as.numeric(sub("%", "", county_wages$comp_to_CALI))
+
+sum(pct < 0, na.rm = T)
+mean(pct[which(pct < 0)])
+
+sum(pct > 0, na.rm = T)
+mean(pct[which(pct > 0)])
+
+range(pct, na.rm = T)
+
+mean(pct)
+```
+
+```{r}
+## create hypothetical wages per county in California, with a new baseline of $21.74
+
+county_hypothetical_wage <- round(
+  21.74 * as.numeric(gsub("[$,]", "", county_wages$county_COL)) / california_COL,
+  2
+)
+
+hyp_wage_by_county <- data.frame(
+  county = county_wages$county,
+  county_hyp_wage = paste0("$", county_hypothetical_wage)
+)
+
+hyp_wage_by_county
+```
