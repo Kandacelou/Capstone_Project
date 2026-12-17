@@ -1,17 +1,37 @@
 ---
-title: "Final Capstone Project"
+title: "Final Capstone Project: An Analysis of the Minimum Wage at a National Scale"
 author: 
   - name: "Kandace Loualhati"
-    affil: "Department of Data Science, Pomona College"
+    affil: "Departments of Data Science & Politics, Pomona College"
 date: "December 16, 2026"
 format: pdf
 editor: visual
-bibliography: capstone.bib
+bibliography: final_capstone.bib
 execute:
   echo: false
   message: false
   warning: false
 ---
+
+\newpage
+
+# Introduction
+
+## The Federal Minimum Wage 
+
+Since 2009, the federal minimum wage for the United States has remained at a meager \$7.25 an hour. As of 2026 - almost two decades later - 20 American states still follow the federal minimum wage. 17 of these states have passed "preemption" laws, with supporters arguing that wage variance creates a financial burden, specifically to small business owners [@basten_labor_nodate]. As a result of these preemption laws, they continue to pay their minimum wage earners \$7.25.
+
+But why would the federal government allow this rate to persist, as it seems counter-intuitive and, to a degree, unethical, to refuse to raise the wage floor while other costs (such as inflation and cost-of-living) continue to surge? Well, in order to change the minimum wage at a national scale, Congress would need to pass a new law signed by the current President.
+
+Initiatives have been taken, however, by Congress to attempt to raise the wage from \$7.25, but they remained unsuccessful. Specifically, "in 2019, the U.S. House \[of Representatives\] passed a bill to gradually raise the federal minimum wage to \$15 and then automatically update it for inflation every year thereafter; however, the Senate never took up the bill" [@noauthor_minimum_nodate]. Thus, without the Senate's approval, President Donald Trump (the President of the United States in 2019) never got the chance to sign the bill into existence; thus, further halting an increase to the minimum wage.
+
+## State Minimum Wages
+
+Although the federal government has set a minimum wage of \$7.25 and refuses to raise the floor, states have the legal authority to establish their own minimum wages that are higher than this rate. States that do raise their minimum wages typically do so annually via proportional adjustments calculated to rates of inflation or by passing legislation. But, when "adjusting to inflation," there is no agreed upon indexing measure across state lines.
+
+As of 2024, there were six different indexing measures used between 19 states: National CPI-U (Consumer Price Index for All Urban Consumers), National CPI-W (Consumer Price Index for All Urban Wage Earners and Clerical Workers), Subnational CPI-U, Regional CPI-W, PCE (Personal Consumption Expenditures) Price Deflator, and Employment Cost Index (ECI) [@noauthor_httpswwwcongressgovcrs_external_productsrhtmlr43792webhtml_nodate]. For example, the state of California raises their minimum wage annually according to the national CPI-W (a federal rate of inflation, rather than a localized metric).
+
+Without a unified measure, the gap for "minimum" wages varies greatly. As of 2026, the spectrum of state minimum wages varies from \$7.25 (for 20 states) to \$17.13 (for the state of Washington) - a disparity of about \$10.00 [@noauthor_what_nodate]. The economic gap is depicted in Figure 1 below, with specific rates listed in the table in Appendix A.
 
 ```{r}
 library(dplyr)
@@ -71,7 +91,12 @@ ggplot(minwage_by_state, aes(
   labs(
     x = "States (Abbr.)",
     y = "2026 Minimum Wages (in $)",
-    title = "All American States Minimum Wage Indexes (2026)"
+    title = "Figure 1: All American States Minimum Wage Indexes (2026)",
+    caption = "Figure 1: 
+    Bar plot of all American states (abbreviated) and their respective 2026 minimum wages (in $),
+    ranging from $7.25 to $17.13.
+    The red dashed line represents the federal wage level ($7.25).
+    Wage indexes were scraped from MinimumWage.Com"
   ) +
   geom_hline(yintercept = 7.25, 
            linetype = "dashed", 
@@ -79,9 +104,73 @@ ggplot(minwage_by_state, aes(
   theme_minimal() +
   theme(
     axis.text.y = element_text(size = 6),
-    axis.text.x = element_text(size = 4.5)
+    axis.text.x = element_text(size = 4.5),
+    plot.caption = element_text(hjust = 0.5)
   )
 ```
+
+## This Project 
+
+The lack of unification as well as the wide gap in wage floors, therefore, prompts my research question: What is a better measure for adjusting a state's annual minimum wage? I argue that cost-of-living (COL), which tracks actual expenses required to live across more specific regions is a better indicator of what wages should be. Such that, it adheres more to specific community/state needs and sets a coordinated adjustment standard.
+
+# Data Sources
+
+## Minimum Wage
+
+All current minimum wage data was scraped from Minimumwage.com, which is a project of the Employment Policies Institute (EPI). The EPI is a "non-profit research organization dedicated to studying public policy issues surrounding employment growth." They obtain data about statewide and local minimum wages through public government data - such as the U.S. Bureau of Labor Statistics (BLS) and the Congressional Budget Office (CBO) - alongside research by contracted economists.
+
+## Cost-of-Living
+
+Cost-of-living data was downloaded from the Economic Policy Institute's (EPI) 2026 Family Budget Calculator. The Family Budget Calculator "measures the monthly income a family needs in order to attain a modest yet adequate standard of living" and compares their calculated family budgets with the federal poverty line as well as the Supplemental Poverty Measure [@noauthor_economic_nodate]. It includes data for "all 3,143 U.S. counties and county equivalents and for all 613 HUD FMR metropolitan areas."
+
+The EPI family budgets calculate cost-of-living using seven components: housing, food, transportation, child care, health care, taxes, and "other necessities." The calculator draws upon the "most reliable data, which in many instances is data for 2025;" however, if 2025 data is unavailable, data from the latest available year inflated to 2025 dollars is used as a substitution. A summary of how the data components are accumulated goes as follows:
+
+-   Data for rental costs come from the U.S. Department of Housing and Urban Development.
+
+-   Data for food costs are taken from Official USDA Food Plans: Cost of Food at Home at Four Levels - published by the Department of Agriculture's Center for Nutrition Policy and Promotion.
+
+-   The majority of the child care data comes from the National Database of Childcare Prices (NDCP) - an initiative of the Women's Bureau at the Department of Labor (DOL Women's Bureau). For states that are not provided by the NDCP, data is supplemented from Child Care Aware of America's (CCAoA), Child Care Data Center (CCAoA 2022), and CCAoA's annual "price of care" reports.
+
+-   Data for transportation is provided by the Center for Neighborhood Technology (CNT) and derived from CNT's Housing Transportation Affordability Index.
+
+-   Health care expenses are calculated using two elements: 1) the Affordable Care Act (ACA) health insurance exchange premiums, and 2) out-of-pocket expenditures. Premium costs are obtained "through the Henry J. Kaiser Family Foundation's 2025 Health Insurance Marketplace Calculator (KFF 2025), compiled from the U.S. Department of Health and Human Services (U.S. Dept. HHS 2025)." To calculate out-of-pocket costs, the Family Budget Calculator uses three-year averages from the "restricted-use geocoded version of the MEPS 'Household Component (Full year Consolidated files)' for 2019, 2020, and 2021, adjusted to 2021 dollars." Total health care costs reflect a sum of both premium costs and out-of-pocket expenditures.
+
+-   "Other necessities" include: apparel, personal care, household supplies, reading materials, and school supplies. Data for "other necessities" is derived from the Bureau of Labor Statistics (BLS) Consumer Expenditure Survey (CEX).
+
+# Cost-of-Living Calculations
+
+## Family Composition 
+
+Although the EPI's Family Budget Calculator provides COL data for 10 different family compositions, this project will only use 2-parent-1-child (coded as 2P1C) household sizes. According to the United States Census Bureau, "the average size of U.S. families living in the same residence was 3.1 people in 2026, while the average household size was 2.5 people" [@bureau_new_nodate] Thus, to maintain simplicity and consistency, I interpreted this variable as being most reflective of a 2-parent-1-child household average. Therefore, all data was filtered through Jamovi - another statistical software - to only provide data with "2P1C" rows in their family composition column, prior to continuing my analysis in R Studio.
+
+## Calculations 
+
+The data downloaded from the EPI's Family Budget Calculator separates their 2026 mean cost-of-living (COL) rates into their metropolitan statistical areas (MSAs) per state. Thus, the data set does not have an overall COL for a state as a separate entity. So, to calculate the mean 2026 cost-of-living by state, I used the following equation:
+
+$$
+\text{Mean State COL} =
+\frac{\sum_{i=1}^{n} \text{MSA Annual Cost}_i}{n}
+$$
+
+Similarly, the mean 2026 cost-of-living for the United States was also not provided. So, to calculate the U.S.'s COL, I used the following equation:
+
+$$
+\text{Mean U.S. COL} =
+\frac{\sum_{i=1}^{n} \text{MSA Annual Cost}_i}{n}
+$$
+
+I then calculated how each state compared to the United States (whose mean COL for 2026 was \$16,041.72) in their average 2026 COL rates - producing a percentage depicting their relationship. A negative percentage represents how a state's COL is lower than the United States, while a positive percentage represents how a state's COL is higher. To calculate the comparison, I used the following equation:
+
+$$
+\text{Comparison to U.S. (\%)} =
+\left(
+\frac{\text{Mean State COL}}{\text{Mean U.S. COL}} - 1
+\right) \times 100
+$$
+
+Figure 2 below depicts the variance in Cost of Living by states for the year of 2026, with the red dashed line depicting the average COL for the United States. The lowest COL was \$11,745.60, while the highest was \$29,976.00. Only 19 states (38%) were above the average COL threshold for the United States, while the remaining 62% remained beneath this average.
+
+Specific COL rates with their corresponding comparison with the United States are presented in the table in Appendix B.
 
 ```{r}
 state_data <- read.csv("fbc_data_2026.csv")
@@ -103,10 +192,6 @@ COL_by_state <- data.frame(
     comp_to_US = paste0(((round(mean_COL / US_COL, 2) - 1) * 100), "%")) |>
   mutate(
     mean_COL = paste0("$", mean_COL))
-
-knitr::kable(COL_by_state,
-             col.names = c("State", "Mean COL", "Compared to U.S."),
-             align = "lrr")
 ```
 
 ```{r}
@@ -118,7 +203,12 @@ ggplot(COL_by_state, aes(
   labs(
     x = "States (Abbr.)",
     y = "Average Cost of Living (in $)",
-    title = "All American States Annual Mean Cost of Living (2026)"
+    title = "Figure 2: All American States Mean Cost of Living (2026)",
+    caption = "Figure 2:
+    Bar plot of all American states (abbreviated)
+    and their respective 2026 Cost of Living (in $),
+    ranging from $11,745.60 to $29,976.00.
+    The red dashed line represents the mean COL for the United States ($16,041.72)."
   ) +
   geom_hline(yintercept = mean(as.numeric(gsub("[$]", "", COL_by_state$mean_COL))), 
            linetype = "dashed", 
@@ -126,9 +216,51 @@ ggplot(COL_by_state, aes(
   theme_minimal() +
   theme(
     axis.text.y = element_text(size = 6),
-    axis.text.x = element_text(size = 4)
+    axis.text.x = element_text(size = 4),
+    plot.caption = element_text(hjust = 0.5)
   )
 ```
+
+The difference described above is further depicted by Figure 3, which provides a diverging bar plot - with the states with bars to the right of "0" (with "0" being the mean COL for the U.S.) being above the U.S. average, and bars to the left of "0" being below. Virginia (VA) is situated approximately on the federal average, with a comparison percentage of 0%.
+
+Differences vary greatly, however, with the left-hand side only reaching approximately -30%, while the right-hand side may reach upwards to 90%. This suggests that more lucrative states (such as Hawaii, California, and New Hampshire) may inflate cost-of-living rates when compared to the other 47 states with more middled rates (ranging from about -30% to +45%).
+
+```{r}
+# diverging bar plot 
+COL_by_state |>
+  mutate(
+    comp_to_US = as.numeric(
+      gsub("%", "", comp_to_US)
+    )
+  ) |>
+  ggplot(aes(
+    x = comp_to_US,
+    y = reorder(state, comp_to_US),
+    fill = comp_to_US > 0
+  )) +
+  geom_col() +
+  geom_vline(xintercept = 0, linetype = "solid") +
+  labs(
+    title = "Figure 3: State Mean Cost of Living Compared to U.S.",
+    x = "Difference from U.S. Average (%)",
+    y = "State",
+    fill = "Above U.S. COL Average",
+    caption = "Figure 3: 
+    Diverging bar plot of all American states (abbreviated) 
+    and their respective 2026 Cost of Living (in $).
+    The black y-intercept represents the national 
+    average Cost of Living ($16,041.72).
+    States in blue have a COL higher than the mean COL for the U.S.,
+    while states in red have a lower COL."
+  ) +
+  theme_minimal() +
+theme(
+  axis.text.y = element_text(size = 4),
+  plot.caption = element_text(hjust = 0.5)
+)
+```
+
+Furthermore, the inflated rates produced are also shown in Figure 4. Figure 4 illustrates a map of the United States, but with each state corresponding to a color operationalized by its cost-of-living. More yellow states signify higher cost-of-living, while darker shades of purple constitute a lower cost-of-living. The Western and Northeastern states have lighter colors (representing mid-to-high rates of COL) - with California (CA) and New Hampshire (NH) with the yellow-most colors - while the Midwest is darker overall (representing very low rates of COL compared to their counterparts).
 
 ```{r}
 COL_map <- COL_by_state |>
@@ -155,82 +287,25 @@ ggplot(states_map, aes(
     option = "C"
   ) +
   labs(
-    title = "Mean Cost of Living Across the United States (2026)",
-    subtitle = "State-level average cost of living"
+    title = "Figure 4: Mean Cost of Living Across the United States (2026)",
+    subtitle = "State-level average cost of living",
+    caption = "Figure 4: 
+    Map of the United States with states colored 
+    to their respective 2026 Cost of Living (in $).
+    Yellow/lighter states have higher COL, 
+    while purple/darker states have lower COL."
   ) +
   theme_void() +
   theme(
     plot.title = element_text(size = 14),
-    plot.subtitle = element_text(size = 10)
+    plot.subtitle = element_text(size = 10),
+    plot.caption = element_text(hjust = 0.5)
   )
 ```
 
-```{r}
-# diverging bar plot 
-COL_by_state |>
-  mutate(
-    comp_to_US = as.numeric(
-      gsub("%", "", comp_to_US)
-    )
-  ) |>
-  ggplot(aes(
-    x = comp_to_US,
-    y = reorder(state, comp_to_US),
-    fill = comp_to_US > 0
-  )) +
-  geom_col() +
-  geom_vline(xintercept = 0, linetype = "solid") +
-  labs(
-    title = "State Mean Cost of Living Compared to U.S.",
-    x = "Difference from U.S. Average (%)",
-    y = "State",
-    fill = "Above U.S. COL Average"
-  ) +
-  theme_minimal() +
-theme(
-  axis.text.y = element_text(size = 4)
-)
-```
+But due to states having the jurisdiction to set their own rates - if they set their own rates - as well as the variance caused by inflation indices, states with high cost-of-living do not always have proportional wages. For example, New Hampshire (NH) has a minimum wage of \$7.25, but their average COL compared to the U.S. is +54%. In contrast, while Illinois has a minimum wage of \$15, but their average COL is -14%. Ultimately, this demonstrates the inconsistency of the current minimum wage system, in which wage floors are not necessarily reflective of the cost of living, resulting in a disconnect between what workers earn and what they need to afford basic living expenses.
 
-```{r}
-## create hypothetical wages, with Virginia (VA) as the baseline due to them having the same cost of living as the U.S. 
-
-hypothetical_wage <- round(
-  12.77 * as.numeric(gsub("[$,]", "", COL_by_state$mean_COL)) / US_COL,
-  2
-)
-
-hyp_wage_by_state <- data.frame(
-  state = state.abb,
-  hyp_wage = paste0("$", hypothetical_wage)
-)
-```
-
-```{r}
-state_wage_comp <- data.frame(
-  state = COL_by_state$state, 
-  hypothetical_wage = paste0("$", hypothetical_wage)
-  ) |>
-  left_join(minwage_by_state, by = "state") |>
-  mutate(
-  wage_comp = paste0(
-    round((as.numeric(gsub("[$,]", "", hypothetical_wage)) /
-           as.numeric(gsub("[$,]", "", actual_wage)) - 1) * 100, 2),
-    "%"
-  ))
-  
-knitr::kable(state_wage_comp,
-             col.names = c("State", "Hypothetical 2027 Wage", "Actual 2026 Wage", "Comparison"),
-             align = "lrrr") 
-# kableExtra::footnote(
-#    general = "This table depicts a comparison of the hypothetically calculated wage using cost-of-living (COL) data with the actual wages. The comparison column represents how much higher or lower the hypothetical wage is compared to the actual wage. For example, Alabama (AL) has an actual wage of $7.25 and a hypothetical wage of $9.87, resulting in the actual wage being 26.55% LESS than what COL data would suggest.",
-#    threeparttable = T
-#  )
-```
-
-```{r}
-mean(as.numeric(gsub("%", "", state_wage_comp$wage_comp)), na.rm = T)
-```
+This disconnect can be seen in Figure 5, depicting how although the relationship between current state minimum wages and their cost-of-living is positive, their association remains inconsistent. The upward slope shows how, in general, states with higher COLs tend to have higher minimum wage rates; however, the observations are widely dispersed around the regression line. The horizontal cluster of state observations at \$7.25 represents how such states rely on the federal minimum wage rather than establishing a higher rate despite substantial differences in their COLs.
 
 ```{r}
 wage_COL <- COL_by_state |>
@@ -258,58 +333,243 @@ ggplot(wage_COL, aes(
   labs(
     x = "Mean Cost of Living ($)",
     y = "Actual Minimum Wage ($)",
-    title = "State Cost of Living vs. Minimum Wage (2026)",
-    subtitle = "Relationship between state COL and actual minimum wages"
+    title = "Figure 5: State Cost of Living vs. Minimum Wage (2026)",
+    subtitle = "Relationship between state COL and actual minimum wages",
+    caption = "Figure 5: 
+    Scatter plot of each state's Cost of Living (in $) vs
+    their respective 2026 minimum wage (in $).
+    Depicts a positive relationship between COL and minimum wage."
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    plot.caption = element_text(hjust = 0.5)
+  )
 ```
 
-```{r}
-CA_data <- read.csv("fbc_CA_ata_2026.csv")
+# Applying Cost-of-Living to the Minimum Wage
 
-california_COL <- round(mean(CA_data$Annual), 2)
+## Virginia as a Baseline
 
-county_wages <- data.frame(
-  county = CA_data$C,
-  county_COL = CA_data$Annual
-) |>
-mutate(
-  comp_to_CALI = paste0(round((county_COL / california_COL - 1) * 100, 2), "%")) |>
-    mutate(
-      county_COL = paste0("$", county_COL)
-    )
+How can one go about applying a state's cost-of-living to their local minimum wage? Given the inconsistencies suggested by Figure 5, it remains problematic for the states still stuck at the federal wage to adjust their 2027 wages based on the year previous's (2026) wage. Therefore, rather than establishing an entirely new minimum wage, I propose using Virginia's \$12.77 minimum wage as a baseline for adjustments. Since Virginia's mean COL aligns with the national average (0% difference), its minimum wage provides a proportional benchmark for cost-of-living-based wage adjustments.
 
-knitr::kable(county_wages,
-             col.names = c("County", "COL", "Compared to Cali"),
-             align = "lrr")
-```
+## New Minimum Wage Equation 
 
-```{r}
-pct <- as.numeric(sub("%", "", county_wages$comp_to_CALI))
+Thus, to adjust a new year's (in this case, 2027) minimum wage using Virginia as a baseline and a state's COL adjustment factor, we will use the following equation:
 
-sum(pct < 0, na.rm = T)
-mean(pct[which(pct < 0)])
+$$
+\text{2027 Wage} =
+\$12.77 \times
+\left(
+\frac{\text{2026 Mean State COL}}{\text{2026 Mean U.S. COL}}
+\right)
+$$
 
-sum(pct > 0, na.rm = T)
-mean(pct[which(pct > 0)])
-
-range(pct, na.rm = T)
-
-mean(pct)
-```
+This new equation will operationalize minimum wages in direct proportion with cost-of-living, as shown in Figure 6, eliminating the inconsistencies seen in the previous figure while maintaining a positive relationship. The calculated 2027 wage will be coded and further referred to as a state's "hypothetical" minimum wage.
 
 ```{r}
-## create hypothetical wages per county in California, with a new baseline of $21.74
-
-county_hypothetical_wage <- round(
-  21.74 * as.numeric(gsub("[$,]", "", county_wages$county_COL)) / california_COL,
+hypothetical_wage <- round(
+  12.77 * as.numeric(gsub("[$,]", "", COL_by_state$mean_COL)) / US_COL,
   2
 )
 
-hyp_wage_by_county <- data.frame(
-  county = county_wages$county,
-  county_hyp_wage = paste0("$", county_hypothetical_wage)
+hyp_wage_by_state <- data.frame(
+  state = state.abb,
+  hyp_wage = paste0("$", hypothetical_wage)
 )
-
-hyp_wage_by_county
 ```
+
+```{r}
+hyp_wage_COL <- COL_by_state |>
+  left_join(hyp_wage_by_state, by = "state") |>
+  mutate(
+    mean_COL = as.numeric(gsub("[$,]", "", mean_COL)),
+    hyp_wage = as.numeric(gsub("[$,]", "", hyp_wage))
+  )
+```
+
+```{r}
+ggplot(hyp_wage_COL, aes(
+  x = mean_COL,
+  y = hyp_wage
+)) +
+  geom_point(
+    color = "darkblue",
+    size = 1.5
+  ) +
+  geom_smooth(
+    method = "lm",
+    color = "black",
+    se = TRUE
+  ) +
+  labs(
+    x = "Mean Cost of Living ($)",
+    y = "Hypothetical Minimum Wage ($)",
+    title = "Figure 6: State Cost of Living vs. Hypothetical Minimum Wage (2027)",
+    subtitle = "Relationship between state COL and hypothetical minimum wages",
+    caption = "Figure 6: 
+    Scatter plot of each state's Cost of Living (in $) vs
+    their respective 2027 hypothetical minimum wage (in $).
+    Depicts a positive, proportional relationship between COL and minimum wage."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.caption = element_text(hjust = 0.5)
+  )
+```
+
+## Hypothetical 2027 Wages vs Actual 2026 Wages
+
+The difference between the hypothetical 2027 wages for each state and their actual 2026 wages are rendered in Figure 7 below. Figure 7 provides another diverging bar plot - with the states with bars to the right of "0" (with "0" meaning no change from the actual 2026 wage to the 2027 wage) showing a wage increase for next year, and the bars to the left of "0" representing a decrease.
+
+36 (72%) of the states would encounter a wage increase for the upcoming year if this methodology were to be adopted. On average, states will need to increase their current 2026 minimum wages by about 26% to reflect their specific cost-of-living needs. However, New Hampshire (NH) would need to raise their minimum wage by over 150% to become proportional with their state's cost-of-living.
+
+Hypothetical 2027 wages for each state, with their wage comparison from their current 2026 wage is listed in the table in Appendix C.
+
+```{r}
+state_wage_comp <- data.frame(
+  state = COL_by_state$state, 
+  hypothetical_wage = paste0("$", hypothetical_wage)
+  ) |>
+  left_join(minwage_by_state, by = "state") |>
+  mutate(
+  wage_comp = paste0(
+    round((as.numeric(gsub("[$,]", "", hypothetical_wage)) /
+           as.numeric(gsub("[$,]", "", actual_wage)) - 1) * 100, 2),
+    "%"
+  ))
+```
+
+```{r}
+ggplot(state_wage_comp, aes(
+  x = reorder(state, as.numeric(gsub("%", "", wage_comp))),
+  y = as.numeric(gsub("%", "", wage_comp)),
+  fill = wage_comp > 0
+)) +
+  geom_col() +
+  coord_flip() +
+  geom_hline(yintercept = 0, color = "black") +
+  labs(
+    x = "State",
+    y = "Percentage Difference (%)",
+    fill = "Minimum Wage Increase",
+    title = "Figure 7: Hypothetical vs. Actual Minimum Wages",
+    subtitle = "Percentage change under the hypothetical 2027 wage model",
+    caption = "Figure 7: 
+    Diverging bar plot of all American states (abbreviated) 
+    and their respective 2027 hypothetical minimum wage (in $).
+    The black y-intercept represents each state's actual minimum
+    wage from 2026 (in $).
+    States in blue would enact a wage increase,
+    while states in red would decrease."
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_text(size = 3.5),
+    plot.caption = element_text(hjust = 0.5)
+  )
+```
+
+# Ethics
+
+## Web Scraping
+
+In order to obtain the data needed on current minimum wage rates for every state in the U.S., I had to web scrape from MinimumWage.com. However, to ethically collect this "publicly available data" from the internet, the website's resources and privacy rules must be respected. This can be accomplished by checking the website's robots.txt file to see whether the paths I am attempting to use are allowed. Such a request was passed below:
+
+```{r}
+#| echo: TRUE
+# check permission to web scrape library(robotstxt)
+library(robotstxt)
+paths_allowed("https://minimumwage.com")
+```
+
+The paths passed as "TRUE," which grants me permission to use the data obtained from the website.
+
+## Data Source Disclosure
+
+In order to ensure the transparency and reliability of my data collection, it is important to disclose how the Economic Policy Institute (EPI) obtains and calculates its data. Since my analysis relies on the EPI's cost-of-living data, understanding the methodology behind its collection and calculations allows readers to evaluate the credibility and limitations of the information being used. Explicitly identifying these methods also provides greater accountability by allowing readers to understand where the data originates, how it is processed, and what assumptions may influence the reported values. This disclosure is particularly important because externally sourced data can introduce limitations or inconsistencies that may affect the conclusions of my analysis.
+
+# Discussion
+
+## Real World Implications of Minimum Wage Analysis
+
+Though my analysis of the minimum wage rates for every state in the U.S. has suggested that over 70% of the region is underpaying their minimum wage earners, suddenly (and drastically) raising the minimum wage can be more harmful, than helpful, despite providing an "economic advantage" to such workers.
+
+For example, after the implementation of California's Assembly Bill 1228 (AB1228), which set the rates of certain fast food workers to \$20 an hour in 2021, the federal Bureau of Labor Statistics revealed a “staggering 36,565 fast food jobs \[had\] been lost since September 2023 when the \$20 per hour minimum wage law, AB 1228, was signed into law” [@noauthor_new_2025] Similarly, as of April 1, 2025, “the Berkeley Research Group also found that fast food prices in California \[had\] gone up by 14.5% - about double the national average of 8.2%” and “89% of all restaurants in the state \[reduced\] employee hours to offset rising costs with, 87% planning additional cuts \[for 2026\]" [@noauthor_ab_2025] These inflationary consequences have ultimately eroded voter confidence for increasing the minimum wage as well. Proposition 32 was on the ballot in California as an initiated state statute on November 5, 2024, but was defeated with a 50.71% No vote majority threshold \[@noauthor_california_nodate\]. It would have increased the state minimum wage to \$18 an hour by 2026 for all employers. After reaching \$18, the minimum wage would have been tied to the CPI-W for inflation adjustments. Although early on, support for Prop 32 was high due to California’s high cost of living and high inflation being a key issue, with the “rising number of job losses tied to the fast food minimum wage hike, \[voters were worried\] that a statewide raise could lead to even more losses” [@noauthor_prop_2024] Jot Condie, President and CEO of the California Restaurant Association, noted after the failure of Prop 32 that “voters know who pays for wage mandates like Proposition 32 - they do.” Thus, the fear of further economic damage tied to another minimum wage increase resulted in the loss of a further wage increase. 
+
+Therefore, although I believe it to be unethical that the United States - the world's largest economy by nominal Gross Domestic Product (GDP) - is significantly underpaying their minimum wage workers, I believe it also to be true that it is unethical to cost jobs and economic stability for the sake of resolving this issue. Thus, this switch in adjustment factors from inflation to cost-of-living, which remains largely hypothetical, must also be paired with other remedies to incentivize businesses - specifically, the small business community - to not hike their prices or lay off employees in response to wage increases. One example would be to expand refundable tax credits for businesses at a state level, providing additional government assistance simultaneously with the minimum wage increases.
+
+## Limitations
+
+I acknowledge that this project has two main limitations: 1) using Virginia as a proxy for the minimum wage may not accurately reflect cost-of-living trends more consistently over time, and 2) using only 2-parent-1-child households does not reflect broader family compositions.
+
+Ideally, I would have gained access to a data set that provided COL data over a wider period of time (rather than just 2025); however, the EPI does not provide archival data for previous years and other reliable data sources charge upwards of \$200 to download such data, maintaining its privacy. I am not suggesting that the federal government adopts the exact methodology listed out in this write-up - specifically, I would not confidently suggest to use Virginia's minimum wage as an adjustment factor for 2027 - as I have less resources available to me than national and state governments. This method and the equations listed previously were most intuitive and realistic, given what was accessible.
+
+Secondly, with limited time to complete the project (only one semester), I used the national average for family composition (interpreted as 2-parent-1-child households). This is not reflective of broader compositions, however, and this interpretation specifically does not represent what would be best suited state-to-state as average household quantities fluctuate. Therefore, it may be a better measure to add another variable to the COL adjustment factor, which accounts for a state's average family composition, making the mathematical expression more nuanced and regionally accurate.
+
+# Conclusion
+
+Ultimately, this analysis demonstrates the disconnect between existing minimum wage policies and the cost of living across the United States. Although states with higher costs-of-living generally maintain higher minimum wages, the relationship remains inconsistent, leaving workers in several states earning wages that are disproportionately low relative to their living expenses.
+
+By introducing a cost-of-living adjustment model using Virginia's 2026 minimum wage as a national baseline, at least for the immediate 2027 wage adjustment, this analysis proposes an alternative framework that establishes a more proportional relationship between regional living expenses and minimum wage rates. COL provides a more unified measure of regional economic conditions than relying on the six separate inflation indices currently used across states. Rather than requiring states to navigate varying inflation measures and adjustment methodologies, COL offers a common benchmark that accounts for differences in regional living expenses. It may also provide a more efficient adjustment mechanism by reducing reliance on new legislative action and subsequent presidential approval for federal wage changes, allowing adjustments to be calculated using established COL data.
+
+Under this hypothetical model, 36 states (72%) would experience an increase in their minimum wage, with an average adjustment of approximately 26%. However, these findings should not be interpreted as an endorsement of indiscriminate wage increases. As demonstrated by California's experience with AB 1228, wage mandates may also introduce unintended economic consequences, including increased operating costs, reduced employment opportunities, and higher consumer prices. Therefore, transitioning toward a cost-of-living-based minimum wage system must also account for the economic sustainability of businesses, particularly small businesses that may have limited capacity to absorb higher labor costs. Ultimately, addressing the inadequacy of minimum wages requires more than simply increasing worker compensation; it requires establishing a framework that balances the financial needs of workers with the economic stability of the businesses that employ them. Pairing COL-adjusted wage increases with complementary measures, such as expanded refundable business tax credits, may provide a more sustainable approach to achieving this balance.
+
+# Appendices
+
+## Appendix A
+
+The table provided below lists each state (abbreviated) in alphabetical order with their accurate 2026 wages. Data was webscraped from MinimumWage.com.
+
+Note that South Dakota (SD) is the only state which seemingly has a minimum wage which is lower than the federal government's minimum wage. This is because, after further exploration, the numbers for the standard minimum wage (which should actually be \$11.85) and the tipped minimum wage (which should instead be \$5.92) are swapped on the website used.
+
+```{r}
+knitr::kable(minwage_by_state,
+             col.names = c("State", "2026 Wage"),
+             align = "lrr") 
+```
+
+## Appendix B
+
+The table provided below lists each state (abbreviated) in alphabetical order with their mean cost-of-living and how they compare with (what percentage they are higher or lower than) the United State's mean cost-of-living.
+
+```{r}
+knitr::kable(
+  COL_by_state |>
+    mutate(
+      mean_COL = paste0(
+        "$",
+        formatC(
+          as.numeric(gsub("[$,]", "", mean_COL)),
+          format = "f",
+          digits = 2
+        )
+      )
+    ),
+  col.names = c("State", "Mean COL", "Compared to U.S."),
+  align = "lrr"
+)
+```
+
+## Appendix C
+
+The table provided below lists each state (abbreviated) in alphabetical order with their "hypothetical" (calculated) wage for 2027, their current wages for 2026, and how much the 2026 wages would either need to increase or decrease (labeled as "comparison") to adjust to their corresponding 2027 hypothetical.
+
+```{r}
+knitr::kable(
+    state_wage_comp |>
+    mutate(
+      hypothetical_wage = paste0(
+        "$",
+        formatC(
+          as.numeric(gsub("[$,]", "", hypothetical_wage)),
+          format = "f",
+          digits = 2
+        )
+      )
+    ),
+    col.names = c("State", "Hypothetical 2027 Wage", "Actual 2026 Wage", "Comparison"),
+    align = "lrrr"
+    ) 
+```
+
+# References
